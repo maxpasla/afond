@@ -30,7 +30,18 @@
   <section id="screen-home" class="screen active">
     <div class="home-bar"><button class="icon-btn" id="btn-theme" aria-label="Changer de thème">☀️</button></div>
     <div class="home-top">
-      <h1 class="logo" aria-label="Afond"><span>A</span><span>F</span><span>O</span><span>N</span><span>D</span></h1>
+      <h1 class="logo" aria-label="Afond">
+        <svg id="logo-svg" viewBox="0 0 360 130" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#FF8B7B"/><stop offset=".25" stop-color="#EBA2CD"/>
+              <stop offset=".5" stop-color="#FF8B7B"/><stop offset=".75" stop-color="#EBA2CD"/>
+              <stop offset="1" stop-color="#FF8B7B"/>
+            </linearGradient>
+          </defs>
+          <!-- les lettres sont placées par app.js (layoutLogo) selon la police du téléphone -->
+        </svg>
+      </h1>
       <p class="tagline">Le jeu à boire entre potes</p>
     </div>
 
