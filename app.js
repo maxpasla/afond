@@ -877,7 +877,44 @@ function leaveMulti(silent) {
   show('home'); history.replaceState({ s: 'home' }, '');
 }
 
+// ---- Logo : espace les lettres selon la police réelle du téléphone ----
+function layoutLogo() {
+  const svg = $('#logo-svg'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  $$('g.lg', svg).forEach(g => g.remove());
+  const make = cls => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'lg logo-word ' + cls);
+    g.setAttribute('font-size', '100'); g.setAttribute('font-weight', '900'); g.setAttribute('text-anchor', 'middle');
+    for (const ch of 'AFOND') { const t = document.createElementNS(NS, 'text'); t.textContent = ch; g.appendChild(t); }
+    svg.appendChild(g); return g;
+  };
+  const shadow = make('logo-shadow'), main = make('logo-main');
+  // mesure de l'encre réelle de chaque lettre (sans les marges invisibles de la police)
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `900 100px ${getComputedStyle(main.children[0]).fontFamily}`;
+  c.textAlign = 'center';
+  const ink = [...'AFOND'].map(ch => { const m = c.measureText(ch); return [m.actualBoundingBoxLeft, m.actualBoundingBoxRight]; });
+  if (!ink.every(([l, r]) => l + r > 0)) return;
+  const gap = 9;
+  const pos = []; let x = 0;
+  ink.forEach(([l, r], i) => { const cx = i ? x + gap + l : l; pos.push(cx); x = cx + r; });
+  const raw = x;                                          // largeur totale à taille 100
+  const k = Math.min(1.35, Math.max(0.7, 318 / raw));   // le mot fait ~318 de large
+  [shadow, main].forEach(g => g.setAttribute('font-size', (100 * k).toFixed(1)));
+  const x0 = 180 - (raw * k) / 2;
+  pos.forEach((p, i) => {
+    // rotation autour du milieu de la lettre (sinon les lettres penchées s'écartent en haut)
+    const tr = `translate(${(x0 + p * k).toFixed(1)} ${i % 2 ? 103 : 99}) rotate(${i % 2 ? 4 : -4} 0 ${(-36 * k).toFixed(1)})`;
+    main.children[i].setAttribute('transform', tr);
+    shadow.children[i].setAttribute('transform', tr);
+  });
+  shadow.setAttribute('transform', 'translate(6 6)');
+}
+
 // ---- Démarrage ------------------------------------------------------
+layoutLogo();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutLogo);
 applyTheme();
 renderInstall();
 const joinParam = new URLSearchParams(location.search).get('join');
