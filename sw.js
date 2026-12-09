@@ -1,5 +1,5 @@
-// Service worker Afond : réseau d'abord (mises à jour auto), cache si hors ligne.
-const CACHE = 'afond-v2';
+// Service worker Afond : rÃ©seau d'abord (mises Ã  jour auto), cache si hors ligne.
+const CACHE = 'afond-v3';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'cards.js', 'minigames.js', 'multi.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
