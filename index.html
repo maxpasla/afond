@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#14152B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Afond">
+  <meta name="description" content="Afond — le jeu à boire entre potes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // applique le thème avant l'affichage (évite un flash blanc)
+    try {
+      var s = JSON.parse(localStorage.getItem('afond.settings') || '{}'), t = s.theme || 'dark';
+      var d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = d ? 'dark' : 'light';
+    } catch (e) {}
+  </script>
+  <title>Afond</title>
+</head>
+<body>
+<main id="app">
+
+  <!-- ===================== ACCUEIL ===================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-bar"><button class="icon-btn" id="btn-theme" aria-label="Changer de thème">☀️</button></div>
+    <div class="home-top">
+      <h1 class="logo" aria-label="Afond"><span>A</span><span>F</span><span>O</span><span>N</span><span>D</span></h1>
+      <p class="tagline">Le jeu à boire entre potes</p>
+    </div>
+
+    <svg class="ribbon" viewBox="0 -14 400 150" aria-hidden="true">
+      <defs>
+        <linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="#FF8B7B"/><stop offset="1" stop-color="#EBA2CD"/></linearGradient>
+        <linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="#EBA2CD"/><stop offset="1" stop-color="#FFC2A1"/></linearGradient>
+      </defs>
+      <path d="M-10 66 C 60 10, 120 10, 200 56 S 340 104, 410 46 L 410 84 C 340 142, 260 104, 200 90 S 60 48, -10 100 Z" fill="url(#rg2)" stroke="#2A2D8C" stroke-width="4"/>
+      <path d="M-10 36 C 60 -20, 130 -10, 200 32 S 340 80, 410 18 L 410 52 C 340 114, 260 76, 200 62 S 60 18, -10 70 Z" fill="url(#rg1)" stroke="#2A2D8C" stroke-width="4"/>
+    </svg>
+
+    <div class="home-actions">
+      <button class="btn primary big" id="btn-play">Jouer<span class="sub">Un seul téléphone qui tourne</span></button>
+      <button class="btn big" id="btn-multi">📡 Multi<span class="sub">Chacun sur son téléphone</span></button>
+      <button class="btn big" id="btn-games">🎮 Mini-jeux</button>
+      <div class="row2">
+        <button class="btn" id="btn-howto">Comment jouer</button>
+        <button class="btn" id="btn-idea">💡 Une idée ?</button>
+      </div>
+      <div id="install-hint"></div>
+    </div>
+    <p class="disclaimer">Réservé aux 18 ans et plus. L'abus d'alcool est dangereux pour la santé : bois de l'eau entre deux verres.</p>
+  </section>
+
+  <!-- ===================== JOUEURS ===================== -->
+  <section id="screen-players" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h2>Qui joue ? <span id="player-count" class="pill"></span></h2>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <form id="player-form" class="add-row" autocomplete="off">
+      <input id="player-input" class="field" type="text" maxlength="16" placeholder="Prénom du joueur" enterkeyhint="done">
+      <button class="btn primary" type="submit" aria-label="Ajouter">＋</button>
+    </form>
+    <ul id="player-list" class="player-list"></ul>
+    <div class="spacer"></div>
+    <button class="btn primary big" id="btn-players-next" disabled>Suivant →</button>
+  </section>
+
+  <!-- ===================== RÉGLAGES ===================== -->
+  <section id="screen-setup" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h2>On joue à quoi ?</h2>
+      <span class="icon-btn ghost"></span>
+    </header>
+
+    <h3 class="section-title">Cartes</h3>
+    <div id="mode-list" class="opt-list"></div>
+
+    <h3 class="section-title">Mini-jeux surprises <small>(apparaissent entre les cartes)</small></h3>
+    <div id="game-toggles" class="grid2"></div>
+
+    <h3 class="section-title">Niveaux <small>(plusieurs possibles)</small></h3>
+    <div id="level-list" class="grid2"></div>
+
+    <h3 class="section-title">Options</h3>
+    <div class="switches">
+      <label class="switch"><span>🔊 Sons</span><input type="checkbox" data-set="sound"><i></i></label>
+      <label class="switch"><span>📳 Vibrations <small>(Android)</small></span><input type="checkbox" data-set="vibrate"><i></i></label>
+      <label class="switch"><span>💧 Pause eau toutes les 20 cartes</span><input type="checkbox" data-set="water"><i></i></label>
+      <label class="switch"><span>🧃 Mode sans alcool <small>(gages au lieu de gorgées)</small></span><input type="checkbox" data-set="noAlcohol"><i></i></label>
+      <label class="switch"><span>🌙 Mode sombre</span><input type="checkbox" id="dark-switch"><i></i></label>
+    </div>
+
+    <div class="sticky-bottom">
+      <button class="scroll-hint" id="scroll-hint" type="button">↓ Plus d'options en bas</button>
+      <p id="deck-info" class="deck-info"></p>
+      <button class="btn primary big" id="btn-start">C'est parti !</button>
+    </div>
+  </section>
+
+  <!-- ===================== JEU ===================== -->
+  <section id="screen-game" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-quit" aria-label="Terminer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span id="card-count" class="pill"></span>
+      <button class="icon-btn" id="btn-sound" aria-label="Son">🔊</button>
+    </header>
+    <button id="rules-bar" class="rules-bar"></button>
+    <div class="card-wrap"><article id="card" class="card"></article></div>
+    <div id="drinkers" class="drinkers">
+      <p class="drinkers-title" id="drinkers-title"></p>
+      <div id="chips" class="chips"></div>
+    </div>
+    <div id="game-bottom"></div>
+  </section>
+
+  <!-- ===================== FIN ===================== -->
+  <section id="screen-end" class="screen">
+    <h2 class="end-title">Fin de partie !</h2>
+    <p id="end-stats" class="end-stats"></p>
+    <ol id="ranking" class="ranking"></ol>
+    <div class="spacer"></div>
+    <p id="end-wait" class="wait"></p>
+    <button class="btn primary big" id="btn-replay">Rejouer</button>
+    <button class="btn big" id="btn-home">Accueil</button>
+  </section>
+
+  <!-- ===================== MINI-JEUX ===================== -->
+  <section id="screen-games" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h2>Mini-jeux</h2>
+      <button class="icon-btn" id="btn-games-players" aria-label="Joueurs">👥</button>
+    </header>
+    <p class="muted" id="games-players" style="margin:0;font-weight:700"></p>
+    <div id="games-list" class="opt-list"></div>
+  </section>
+
+  <!-- ===================== MULTI ===================== -->
+  <section id="screen-multi" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-back aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h2>📡 Multi</h2>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <p class="muted" style="margin:0;font-weight:700">Chacun ouvre Afond sur son téléphone. Il faut une connexion internet (wifi ou 4G).</p>
+    <input id="multi-name" class="field" type="text" maxlength="16" placeholder="Ton prénom" autocomplete="off">
+    <div class="card-box">
+      <h3>Créer une partie</h3>
+      <p class="muted">Tu choisis les jeux, les autres rejoignent avec un code.</p>
+      <button class="btn primary big" id="btn-host">Créer</button>
+    </div>
+    <p class="or">— ou —</p>
+    <div class="card-box">
+      <h3>Rejoindre</h3>
+      <input id="join-code" class="field code" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+      <button class="btn big" id="btn-join">Rejoindre</button>
+    </div>
+    <p id="multi-status" class="net-status"></p>
+  </section>
+
+  <!-- ===================== SALON ===================== -->
+  <section id="screen-lobby" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-lobby-leave" aria-label="Quitter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2>Salon</h2>
+      <button class="icon-btn" id="btn-share" aria-label="Partager">📤</button>
+    </header>
+    <p class="muted" style="margin:0;text-align:center;font-weight:700">Code de la partie</p>
+    <div class="room-code" id="room-code">----</div>
+    <p id="lobby-info" class="muted" style="margin:0;text-align:center;font-weight:700"></p>
+    <ul id="lobby-list" class="player-list"></ul>
+    <form id="offline-form" class="add-row" autocomplete="off">
+      <input id="offline-input" class="field" type="text" maxlength="16" placeholder="Joueur sans téléphone">
+      <button class="btn" type="submit" aria-label="Ajouter">＋</button>
+    </form>
+    <p id="lobby-status" class="net-status"></p>
+    <div class="spacer"></div>
+    <button class="btn primary big" id="btn-lobby-next">Choisir les jeux →</button>
+  </section>
+
+</main>
+
+<!-- Mini-jeu en plein écran -->
+<section id="mg" class="mg-screen">
+  <div class="mg-inner">
+    <header class="topbar">
+      <button class="icon-btn" id="mg-close" aria-label="Fermer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="mg-title"></h2>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div id="mg-body" class="mg-body"></div>
+  </div>
+</section>
+
+<div id="countdown" class="countdown" aria-live="assertive"><span></span></div>
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="cards.js"></script>
+<script src="minigames.js"></script>
+<script src="multi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
